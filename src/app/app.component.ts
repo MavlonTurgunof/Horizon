@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { CalendarComponent } from './Calendar/Calendar.component';
+import { CalendarComponent } from './calendar/calendar.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, CalendarComponent, CalendarComponent],
+  imports: [RouterOutlet, CalendarComponent],
   templateUrl: './app.component.html',
 })
 export class AppComponent {
