@@ -1,0 +1,18 @@
+<header class="border-b border-gray-200 bg-white">
+  <div class="flex h-14 items-center border-b border-gray-100 px-4">
+    <a routerLink="/" class="text-xl font-bold text-blue-600">Horizon</a>
+  </div>
+
+  <nav class="flex justify-center gap-1 px-4 py-2">
+    @for (link of links; track link.path) {
+      <a
+        [routerLink]="link.path"
+        routerLinkActive="!bg-blue-50 !text-blue-600"
+        ariaCurrentWhenActive="page"
+        class="rounded-md px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100"
+      >
+        {{ link.label }}
+      </a>
+    }
+  </nav>
+</header>

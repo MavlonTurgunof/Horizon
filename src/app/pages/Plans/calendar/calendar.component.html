@@ -1,0 +1,77 @@
+@if (plan(); as plan) {
+  <div class="flex items-center gap-3 px-3 pt-3">
+    <a
+      routerLink="/rejalar"
+      class="rounded-md px-2 py-1 text-sm font-medium text-blue-600 hover:bg-blue-50"
+      >← Rejalar</a
+    >
+    <h1 class="text-lg font-semibold text-gray-900">{{ plan.name }}</h1>
+  </div>
+
+  <div
+    class="grid grid-cols-1 gap-3 bg-gray-100 p-3 text-gray-900 md:grid-cols-2"
+  >
+    @for (month of months(); track month.title) {
+      <section
+        class="flex flex-col rounded-xl border border-gray-200 bg-white p-3"
+      >
+        <h2 class="mb-2 text-base font-semibold">{{ month.title }}</h2>
+
+        <div
+          class="mb-1 grid grid-cols-7 gap-1 text-center text-xs font-semibold"
+        >
+          @for (weekDay of weekDays; track weekDay) {
+            <span [class]="$index >= 5 ? 'text-red-600' : 'text-gray-500'">{{
+              weekDay
+            }}</span>
+          }
+        </div>
+
+        <div class="grid auto-rows-[40px] grid-cols-7 gap-1">
+          @for (cell of month.cells; track $index) {
+            @if (cell) {
+              <a
+                routerLink="/notes"
+                [queryParams]="cell.isToday ? {} : { date: cell.iso }"
+                [attr.aria-label]="cell.iso + ' kuni yozuvlari'"
+                class="relative overflow-hidden rounded-md px-1.5 py-0.5 text-[13px] hover:ring-2 hover:ring-inset hover:ring-blue-400"
+                [class.bg-blue-600]="cell.isToday"
+                [class.text-white]="cell.isToday"
+                [class.bg-gray-50]="!cell.isToday && !cell.isPast"
+                [class.bg-gray-100]="cell.isPast"
+                [class.text-gray-400]="cell.isPast"
+                [class.text-red-600]="
+                  cell.isWeekend && !cell.isToday && !cell.isPast
+                "
+              >
+                {{ cell.day }}
+                @if (cell.isPast) {
+                  <svg
+                    class="pointer-events-none absolute inset-0 m-auto h-6 w-6 text-red-500"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                }
+              </a>
+            } @else {
+              <div></div>
+            }
+          }
+        </div>
+      </section>
+    }
+  </div>
+} @else if (loaded()) {
+  <div class="p-6 text-center text-gray-600">
+    <p class="mb-3">Bunday reja topilmadi.</p>
+    <a routerLink="/rejalar" class="font-medium text-blue-600 hover:underline"
+      >Rejalar ro'yxatiga qaytish</a
+    >
+  </div>
+}
