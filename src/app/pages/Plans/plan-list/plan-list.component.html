@@ -1,4 +1,4 @@
-<div class="mx-auto max-w-3xl p-4 text-gray-900">
+<div class="mx-auto max-w-3xl p-4 text-gray-900 dark:text-slate-100">
   <div class="mb-4 flex items-center justify-between gap-3">
     <h1 class="text-2xl font-bold">Rejalar</h1>
 
@@ -20,32 +20,152 @@
 
   <ul class="flex flex-col gap-3">
     @for (plan of plans(); track plan.id) {
-      <li
-        class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 hover:border-blue-400"
-      >
-        <a
-          routerLink="/rejalar/kalendar"
-          [queryParams]="{ id: plan.id }"
-          class="min-w-0 flex-1"
+      @if (editingId() === plan.id) {
+        <li>
+          <app-create-plan [plan]="plan" (closed)="editingId.set(null)" />
+        </li>
+      } @else {
+        <li
+          class="rounded-xl border border-gray-200 bg-white p-4 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-800"
         >
-          <h2 class="truncate text-base font-semibold">{{ plan.name }}</h2>
-          <p class="text-sm text-gray-500">
-            {{ plan.range }} · {{ plan.months }} oy
-          </p>
-        </a>
-        <button
-          type="button"
-          (click)="remove(plan)"
-          [attr.aria-label]="plan.name + ' rejasini o\'chirish'"
-          class="rounded-md px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
-        >
-          O'chirish
-        </button>
-      </li>
+          <div class="flex items-center gap-3">
+            <a
+              routerLink="/rejalar/kalendar"
+              [queryParams]="{ id: plan.id }"
+              class="min-w-0 flex-1"
+            >
+              <h2 class="truncate text-base font-semibold">{{ plan.name }}</h2>
+              <p class="text-sm text-gray-500 dark:text-slate-400">
+                {{ plan.range }} · {{ plan.months }} oy
+                @if (plan.routines.length) {
+                  · {{ plan.routines.length }} ta umumiy to-do
+                }
+              </p>
+            </a>
+
+            <div class="relative">
+              <button
+                type="button"
+                (click)="toggleMenu($event, plan.id)"
+                [attr.aria-label]="plan.name + ' menyusi'"
+                aria-haspopup="menu"
+                [attr.aria-expanded]="menuId() === plan.id"
+                class="rounded-md px-2.5 py-1.5 text-lg font-bold leading-none text-gray-500 hover:bg-gray-100 dark:text-slate-400 dark:hover:bg-slate-700"
+              >
+                ⋮
+              </button>
+
+              @if (menuId() === plan.id) {
+                <div
+                  role="menu"
+                  class="absolute right-0 z-10 mt-1 w-44 rounded-lg border border-gray-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    (click)="startEdit(plan.id)"
+                    class="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-slate-700"
+                  >
+                    Tahrirlash
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    (click)="toggleRoutines(plan.id)"
+                    class="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-slate-700"
+                  >
+                    Umumiy to-do
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    (click)="remove(plan)"
+                    class="block w-full rounded-md px-3 py-2 text-left text-sm text-red-600 hover:bg-gray-100 dark:text-red-400 dark:hover:bg-slate-700"
+                  >
+                    O'chirish
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+
+          @if (routinesId() === plan.id) {
+            <div
+              class="mt-3 border-t border-gray-200 pt-3 dark:border-slate-700"
+            >
+              <h3 class="mb-1 text-sm font-semibold">
+                Umumiy to-do (har kuni)
+              </h3>
+              <p class="mb-3 text-xs text-gray-500 dark:text-slate-400">
+                {{ plan.range }} oralig'idagi har bir kunda default chiqadi.
+              </p>
+
+              <ul class="mb-3 flex flex-col gap-2">
+                @for (routine of plan.routines; track routine.id) {
+                  <li
+                    class="flex items-center gap-3 rounded-md bg-gray-50 px-3 py-2 dark:bg-slate-700"
+                  >
+                    <span class="min-w-0 flex-1 break-words text-sm">{{
+                      routine.text
+                    }}</span>
+                    @if (routine.time) {
+                      <span
+                        class="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-600 dark:bg-slate-800 dark:text-blue-400"
+                        >{{ routine.time }}</span
+                      >
+                    }
+                    <button
+                      type="button"
+                      (click)="removeRoutine(plan.id, routine.id)"
+                      [attr.aria-label]="routine.text + ' ni o\'chirish'"
+                      class="rounded-md px-2 py-1 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-slate-800"
+                    >
+                      ✕
+                    </button>
+                  </li>
+                } @empty {
+                  <li
+                    class="text-sm text-gray-500 dark:text-slate-400"
+                  >
+                    Hozircha umumiy to-do yo'q.
+                  </li>
+                }
+              </ul>
+
+              <form
+                (submit)="addRoutine($event, plan.id, routineText, routineTime)"
+                class="flex flex-wrap items-center gap-2"
+              >
+                <input
+                  #routineText
+                  type="text"
+                  maxlength="200"
+                  aria-label="Yangi umumiy to-do"
+                  placeholder="Masalan: 30 ta so'z yodlash"
+                  class="min-w-0 flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-slate-600"
+                />
+                <input
+                  #routineTime
+                  type="time"
+                  aria-label="Vaqt (ixtiyoriy)"
+                  title="Vaqt (ixtiyoriy)"
+                  class="rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-slate-600"
+                />
+                <button
+                  type="submit"
+                  class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                >
+                  Qo'shish
+                </button>
+              </form>
+            </div>
+          }
+        </li>
+      }
     } @empty {
       @if (loaded()) {
         <li
-          class="rounded-xl border border-dashed border-gray-300 p-6 text-center text-gray-500"
+          class="rounded-xl border border-dashed border-gray-300 p-6 text-center text-gray-500 dark:border-slate-600 dark:text-slate-400"
         >
           Hozircha reja yo'q. "Yangi reja" tugmasi orqali qo'shing.
         </li>

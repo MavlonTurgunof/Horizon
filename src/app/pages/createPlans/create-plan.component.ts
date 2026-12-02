@@ -2,10 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   inject,
+  input,
   output,
   signal,
 } from '@angular/core';
-import { PlansService } from '../../services/plans.service';
+import { Plan, PlansService } from '../../services/plans.service';
 import { MONTH_NAMES } from '../../utils/calendar.utils';
 
 const MAX_MONTHS = 24;
@@ -20,6 +21,8 @@ const MAX_MONTHS = 24;
 export class CreatePlanComponent {
   private readonly plansService = inject(PlansService);
 
+  /** Berilsa — tahrirlash rejimi, berilmasa — yangi reja */
+  readonly plan = input<Plan | null>(null);
   readonly closed = output<void>();
   readonly error = signal('');
 
@@ -54,12 +57,18 @@ export class CreatePlanComponent {
       return;
     }
 
-    this.plansService.add({
+    const data = {
       name: trimmed,
       startYear,
       startMonth: Number(month),
       months,
-    });
+    };
+    const existing = this.plan();
+    if (existing) {
+      this.plansService.update(existing.id, data);
+    } else {
+      this.plansService.add(data);
+    }
     this.closed.emit();
   }
 }

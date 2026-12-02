@@ -1,11 +1,11 @@
-<div class="mx-auto max-w-3xl p-4 text-gray-900">
+<div class="mx-auto max-w-3xl p-4 text-gray-900 dark:text-slate-100">
   <div class="mb-4">
     <h1 class="text-2xl font-bold">Notes</h1>
-    <p class="text-sm text-gray-500">
+    <p class="text-sm text-gray-500 dark:text-slate-400">
       {{ dateTitle() }}
       @if (isToday()) {
         <span
-          class="ml-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-600"
+          class="ml-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-600 dark:bg-slate-700 dark:text-blue-400"
           >Bugun</span
         >
       }
@@ -17,7 +17,7 @@
       type="button"
       (click)="shiftDay(-1)"
       aria-label="Oldingi kun"
-      class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm hover:bg-gray-50"
+      class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm hover:bg-gray-50 dark:border-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700"
     >
       ←
     </button>
@@ -27,13 +27,13 @@
       aria-label="Sanani tanlash"
       [value]="date()"
       (change)="selectDate(dateInput.value)"
-      class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm"
+      class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm dark:border-slate-600 dark:bg-slate-800"
     />
     <button
       type="button"
       (click)="shiftDay(1)"
       aria-label="Keyingi kun"
-      class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm hover:bg-gray-50"
+      class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm hover:bg-gray-50 dark:border-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700"
     >
       →
     </button>
@@ -41,89 +41,234 @@
       <button
         type="button"
         (click)="goToToday()"
-        class="rounded-md px-3 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50"
+        class="rounded-md px-3 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-700"
       >
         Bugunga qaytish
       </button>
     }
   </div>
 
-  <form
-    (submit)="add($event, newNote)"
-    class="mb-4 flex flex-col gap-2 rounded-xl border border-gray-200 bg-white p-3"
+  <!-- Tablar -->
+  <div
+    role="tablist"
+    class="mb-4 inline-flex rounded-lg border border-gray-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-800"
   >
-    <textarea
-      #newNote
-      rows="3"
-      aria-label="Yangi yozuv"
-      placeholder="Yangi yozuv... (Ctrl + Enter — qo'shish)"
-      (keydown.control.enter)="add($event, newNote)"
-      class="resize-y rounded-md border border-gray-300 px-3 py-2 text-sm"
-    ></textarea>
     <button
-      type="submit"
-      [disabled]="!loaded()"
-      class="self-end rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+      type="button"
+      role="tab"
+      [attr.aria-selected]="tab() === 'notes'"
+      (click)="tab.set('notes')"
+      class="rounded-md px-4 py-1.5 text-sm font-medium"
+      [class]="
+        tab() === 'notes'
+          ? 'bg-blue-600 text-white'
+          : 'text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-700'
+      "
     >
-      Qo'shish
+      Notes
     </button>
-  </form>
-
-  <ul class="flex flex-col gap-3">
-    @for (note of notes(); track note.id) {
-      <li class="rounded-xl border border-gray-200 bg-white p-3">
-        @if (editingId() === note.id) {
-          <textarea
-            #editInput
-            rows="3"
-            aria-label="Yozuvni tahrirlash"
-            [value]="note.text"
-            class="w-full resize-y rounded-md border border-gray-300 px-3 py-2 text-sm"
-          ></textarea>
-          <div class="mt-2 flex justify-end gap-2">
-            <button
-              type="button"
-              (click)="editingId.set(null)"
-              class="rounded-md px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100"
-            >
-              Bekor qilish
-            </button>
-            <button
-              type="button"
-              (click)="saveEdit(note, editInput.value)"
-              class="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
-            >
-              Saqlash
-            </button>
-          </div>
-        } @else {
-          <p class="whitespace-pre-wrap break-words text-sm">{{ note.text }}</p>
-          <div class="mt-2 flex justify-end gap-2">
-            <button
-              type="button"
-              (click)="editingId.set(note.id)"
-              class="rounded-md px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50"
-            >
-              Tahrirlash
-            </button>
-            <button
-              type="button"
-              (click)="remove(note)"
-              class="rounded-md px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50"
-            >
-              O'chirish
-            </button>
-          </div>
-        }
-      </li>
-    } @empty {
-      @if (loaded()) {
-        <li
-          class="rounded-xl border border-dashed border-gray-300 p-6 text-center text-gray-500"
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="tab() === 'todo'"
+      (click)="tab.set('todo')"
+      class="rounded-md px-4 py-1.5 text-sm font-medium"
+      [class]="
+        tab() === 'todo'
+          ? 'bg-blue-600 text-white'
+          : 'text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-700'
+      "
+    >
+      To-do
+      @if (totalCount()) {
+        <span class="ml-1 text-xs opacity-80"
+          >{{ doneCount() }}/{{ totalCount() }}</span
         >
-          Bu kun uchun yozuv yo'q.
+      }
+    </button>
+  </div>
+
+  @if (tab() === "notes") {
+    <div
+      class="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800"
+    >
+      <!-- Kun almashganda textarea qayta yaratiladi -->
+      @for (d of [date()]; track d) {
+        <textarea
+          rows="16"
+          aria-label="Kun yozuvlari"
+          placeholder="Bu kun uchun yozing... (Ctrl + S — saqlash)"
+          [value]="savedText()"
+          [disabled]="!loaded()"
+          (input)="onNoteInput($any($event.target).value)"
+          (keydown.control.s)="saveNote($event)"
+          class="min-h-64 w-full resize-y rounded-md border border-gray-300 px-3 py-2 text-sm leading-relaxed dark:border-slate-600"
+        ></textarea>
+      }
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-xs text-gray-500 dark:text-slate-400">
+          @if (isDirty()) {
+            Saqlanmagan o'zgarishlar bor
+          } @else {
+            Saqlangan
+          }
+        </span>
+        <button
+          type="button"
+          (click)="saveNote()"
+          [disabled]="!isDirty() || !loaded()"
+          class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+        >
+          Save
+        </button>
+      </div>
+    </div>
+  } @else {
+    <form
+      (submit)="addTodo($event, todoText, todoTime)"
+      class="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800"
+    >
+      <input
+        #todoText
+        type="text"
+        maxlength="200"
+        aria-label="Yangi vazifa"
+        placeholder="Yangi vazifa..."
+        class="min-w-0 flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-slate-600"
+      />
+      <input
+        #todoTime
+        type="time"
+        aria-label="Vaqt (ixtiyoriy)"
+        title="Vaqt (ixtiyoriy)"
+        class="rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-slate-600"
+      />
+      <button
+        type="submit"
+        class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+      >
+        Qo'shish
+      </button>
+    </form>
+
+    <ul class="flex flex-col gap-2">
+      @for (routine of routines(); track routine.id) {
+        <li
+          class="flex items-center gap-3 rounded-xl border border-blue-200 bg-white p-3 dark:border-slate-600 dark:bg-slate-800"
+        >
+          <button
+            type="button"
+            role="checkbox"
+            [attr.aria-checked]="routine.done"
+            [attr.aria-label]="routine.text + ' — bajarildi'"
+            (click)="toggleRoutine(routine.id)"
+            class="flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition-colors"
+            [class]="
+              routine.done
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-gray-400 hover:border-blue-500 dark:border-slate-500'
+            "
+          >
+            @if (routine.done) {
+              <svg
+                class="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12l5 5L20 7" />
+              </svg>
+            }
+          </button>
+          <span
+            class="min-w-0 flex-1 break-words text-sm"
+            [class.line-through]="routine.done"
+            [class.opacity-50]="routine.done"
+            >{{ routine.text }}</span
+          >
+          @if (showPlanNames()) {
+            <span class="text-xs text-gray-500 dark:text-slate-400">{{
+              routine.planName
+            }}</span>
+          }
+          @if (routine.time) {
+            <span
+              class="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-600 dark:bg-slate-700 dark:text-blue-400"
+              >{{ routine.time }}</span
+            >
+          }
+          <span
+            class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500 dark:bg-slate-700 dark:text-slate-400"
+            >Har kuni</span
+          >
         </li>
       }
-    }
-  </ul>
+      @for (todo of todos(); track todo.id) {
+        <li
+          class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800"
+        >
+          <button
+            type="button"
+            role="checkbox"
+            [attr.aria-checked]="todo.done"
+            [attr.aria-label]="todo.text + ' — bajarildi'"
+            (click)="toggleTodo(todo)"
+            class="flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition-colors"
+            [class]="
+              todo.done
+                ? 'border-blue-600 bg-blue-600 text-white'
+                : 'border-gray-400 hover:border-blue-500 dark:border-slate-500'
+            "
+          >
+            @if (todo.done) {
+              <svg
+                class="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12l5 5L20 7" />
+              </svg>
+            }
+          </button>
+          <span
+            class="min-w-0 flex-1 break-words text-sm"
+            [class.line-through]="todo.done"
+            [class.opacity-50]="todo.done"
+            >{{ todo.text }}</span
+          >
+          @if (todo.time) {
+            <span
+              class="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-600 dark:bg-slate-700 dark:text-blue-400"
+              >{{ todo.time }}</span
+            >
+          }
+          <button
+            type="button"
+            (click)="removeTodo(todo)"
+            [attr.aria-label]="todo.text + ' vazifasini o\'chirish'"
+            class="rounded-md px-2 py-1 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-slate-700"
+          >
+            ✕
+          </button>
+        </li>
+      } @empty {
+        @if (todosLoaded() && !routines().length) {
+          <li
+            class="rounded-xl border border-dashed border-gray-300 p-6 text-center text-gray-500 dark:border-slate-600 dark:text-slate-400"
+          >
+            Bu kun uchun vazifa yo'q.
+          </li>
+        }
+      }
+    </ul>
+  }
 </div>

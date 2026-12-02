@@ -2,18 +2,18 @@
   <div class="flex items-center gap-3 px-3 pt-3">
     <a
       routerLink="/rejalar"
-      class="rounded-md px-2 py-1 text-sm font-medium text-blue-600 hover:bg-blue-50"
+      class="rounded-md px-2 py-1 text-sm font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-700"
       >← Rejalar</a
     >
-    <h1 class="text-lg font-semibold text-gray-900">{{ plan.name }}</h1>
+    <h1 class="text-lg font-semibold text-gray-900 dark:text-slate-100">{{ plan.name }}</h1>
   </div>
 
   <div
-    class="grid grid-cols-1 gap-3 bg-gray-100 p-3 text-gray-900 md:grid-cols-2"
+    class="grid grid-cols-1 gap-3 bg-gray-100 dark:bg-slate-900 p-3 text-gray-900 dark:text-slate-100 md:grid-cols-2"
   >
     @for (month of months(); track month.title) {
       <section
-        class="flex flex-col rounded-xl border border-gray-200 bg-white p-3"
+        class="flex flex-col rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-3"
       >
         <h2 class="mb-2 text-base font-semibold">{{ month.title }}</h2>
 
@@ -21,7 +21,7 @@
           class="mb-1 grid grid-cols-7 gap-1 text-center text-xs font-semibold"
         >
           @for (weekDay of weekDays; track weekDay) {
-            <span [class]="$index >= 5 ? 'text-red-600' : 'text-gray-500'">{{
+            <span [class]="$index >= 5 ? 'text-red-600 dark:text-red-400' : 'text-gray-500 dark:text-slate-400'">{{
               weekDay
             }}</span>
           }
@@ -35,13 +35,14 @@
                 [queryParams]="cell.isToday ? {} : { date: cell.iso }"
                 [attr.aria-label]="cell.iso + ' kuni yozuvlari'"
                 class="relative overflow-hidden rounded-md px-1.5 py-0.5 text-[13px] hover:ring-2 hover:ring-inset hover:ring-blue-400"
-                [class.bg-blue-600]="cell.isToday"
-                [class.text-white]="cell.isToday"
-                [class.bg-gray-50]="!cell.isToday && !cell.isPast"
-                [class.bg-gray-100]="cell.isPast"
-                [class.text-gray-400]="cell.isPast"
-                [class.text-red-600]="
-                  cell.isWeekend && !cell.isToday && !cell.isPast
+                [class]="
+                  cell.isToday
+                    ? 'bg-blue-600 text-white'
+                    : cell.isPast
+                      ? 'bg-gray-100 text-gray-400 dark:bg-slate-900 dark:text-slate-500'
+                      : cell.isWeekend
+                        ? 'bg-gray-50 text-red-600 dark:bg-slate-700 dark:text-red-400'
+                        : 'bg-gray-50 dark:bg-slate-700'
                 "
               >
                 {{ cell.day }}
@@ -68,9 +69,9 @@
     }
   </div>
 } @else if (loaded()) {
-  <div class="p-6 text-center text-gray-600">
+  <div class="p-6 text-center text-gray-600 dark:text-slate-300">
     <p class="mb-3">Bunday reja topilmadi.</p>
-    <a routerLink="/rejalar" class="font-medium text-blue-600 hover:underline"
+    <a routerLink="/rejalar" class="font-medium text-blue-600 dark:text-blue-400 hover:underline"
       >Rejalar ro'yxatiga qaytish</a
     >
   </div>
