@@ -35,7 +35,10 @@ interface StageView {
 }
 
 async function sha256(text: string): Promise<string> {
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  const bytes = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(text),
+  );
   return Array.from(new Uint8Array(bytes))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
@@ -87,7 +90,8 @@ export class MlRoadmapComponent {
   // Hozirgi bosqich: tugatilmagan birinchi asosiy bosqich (matematika parallel boradi)
   readonly currentStageId = computed(
     () =>
-      this.stageViews().find((v) => !v.stage.parallel && v.done < v.total)?.stage.id ?? null,
+      this.stageViews().find((v) => !v.stage.parallel && v.done < v.total)
+        ?.stage.id ?? null,
   );
 
   constructor() {
@@ -111,7 +115,7 @@ export class MlRoadmapComponent {
 
     this.done.set(new Set(readStorage<string[]>(DONE_KEY, [])));
     const current = this.currentStageId();
-    this.openStages.set(new Set(current ? [current, 's2'] : []));
+    this.openStages.set(new Set(current ? [current, 'math'] : []));
     this.access.set('open');
   }
 
