@@ -5,6 +5,7 @@ export interface RoadmapTask {
 
 export interface RoadmapGroup {
   title: string;
+  source?: string;
   tasks: RoadmapTask[];
 }
 
@@ -21,7 +22,7 @@ export interface RoadmapStage {
 }
 
 interface StageInput extends Omit<RoadmapStage, 'groups'> {
-  groups: { title: string; tasks: string[] }[];
+  groups: { title: string; source?: string; tasks: string[] }[];
 }
 
 // Vazifa id'lari bosqich + guruh + tartib raqamidan yasaladi (s1-0-2).
@@ -32,6 +33,7 @@ function stage(input: StageInput): RoadmapStage {
     ...input,
     groups: input.groups.map((group, g) => ({
       title: group.title,
+      source: group.source,
       tasks: group.tasks.map((text, t) => ({
         id: `${input.id}-${g}-${t}`,
         text,
@@ -46,17 +48,17 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
     number: 1,
     title: "Python va ma'lumot bilan ishlash",
     duration: '4–6 hafta',
-    goal: 'Istalgan CSV faylni ochib, tozalab, grafik bilan tahlil qila olish. ML ishining taxminan 70% qismi aynan shu.',
+    goal: "Istalgan CSV faylni ochib, tozalab, grafik bilan tahlil qila olish. ML ishining taxminan 70% qismi aynan shu. Asosiy kurs: ZTM Complete A.I. & Machine Learning, Data Science Bootcamp (Python, NumPy, pandas, vizualizatsiya bo'limlari).",
     groups: [
       {
         title: "O'rganish",
         tasks: [
-          'Python mustahkamlash: list/dict comprehension, funksiyalar, OOP, fayllar, venv',
-          "Jupyter Notebook yoki VS Code'da notebook bilan ishlash",
-          'NumPy: array, shape, indexing, broadcasting, vektorlashgan amallar',
-          "Pandas: DataFrame, filtrlash, groupby, merge/join, NaN, ma'lumot turlari",
-          'Matplotlib va Seaborn: histogram, scatter, line, boxplot, heatmap',
-          "EDA: ma'lumotga birinchi qarashda nimalarni tekshirish kerak",
+          "Python mustahkamlash: list/dict comprehension, funksiyalar, OOP, fayllar, venv (o'zim: OOP vazifalari va FastAPI tutorial orqali; ZTM'ning Python qismini tez ko'rib chiqaman yoki o'tkazib yuboraman)",
+          "Jupyter Notebook yoki VS Code'da notebook bilan ishlash (ZTM: muhitni sozlash bo'limi, Miniconda va Jupyter)",
+          "NumPy: array, shape, indexing, broadcasting, vektorlashgan amallar (ZTM: NumPy bo'limi)",
+          "Pandas: DataFrame, filtrlash, groupby, merge/join, NaN, ma'lumot turlari (ZTM: pandas bo'limi)",
+          "Matplotlib va Seaborn: histogram, scatter, line, boxplot, heatmap (ZTM: vizualizatsiya bo'limi)",
+          "EDA: ma'lumotga birinchi qarashda nimalarni tekshirish kerak (ZTM pandas va vizualizatsiya bo'limlari, keyin mini-loyihada o'zim)",
         ],
       },
       {
@@ -74,8 +76,11 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
       },
     ],
     resources: [
-      'Kaggle Learn: Python, Pandas, Data Visualization',
-      'Jake VanderPlas, Python Data Science Handbook (bepul onlayn)',
+      'ZTM bootcamp (asosiy kurs)',
+      "Jake VanderPlas, Python Data Science Handbook (faqat ma'lumotnoma: tushunmagan joyimni ochaman)",
+    ],
+    tips: [
+      "Mini-loyiha uchun dataset'ni o'zim tanlayman, ZTM loyihasini takrorlamayman. Kaggle'dan faqat dataset olaman.",
     ],
   }),
   stage({
@@ -85,7 +90,7 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
     title: 'Matematika',
     duration: '10 hafta',
     parallel: '1–4-bosqichlar bilan parallel, haftasiga 3–4 soat',
-    goal: "Asosiy kitob: Essential Math for Data Science (betlar PDF o'quvchidagi raqamlar bo'yicha). Videolar: 3Blue1Brown va StatQuest. Har mavzuni Python'da ham takrorlang.",
+    goal: "Asosiy kitob: Essential Math for Data Science (betlar PDF o'quvchidagi raqamlar bo'yicha). Videolar: 3Blue1Brown va StatQuest. Har mavzuni Python'da ham takrorlang. ZTM'da matematika chuqur o'tilmaydi, shuning uchun u shu bosqichdan o'rganiladi. ZTM'da biror mavzu (masalan, standart og'ish yoki gradient descent) chiqqanda, shu mavzuning StatQuest yoki 3Blue1Brown videosini o'sha kuni ko'ring.",
     groups: [
       {
         title: '1-hafta · Takrorlash (9–39-betlar)',
@@ -132,7 +137,8 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
         ],
       },
       {
-        title: '7–8-hafta · Chiziqli algebra: 3Blue1Brown, Essence of Linear Algebra',
+        title:
+          '7–8-hafta · Chiziqli algebra: 3Blue1Brown, Essence of Linear Algebra',
         tasks: [
           'Vectors (1)',
           'Linear combinations, span, and basis vectors (2)',
@@ -246,11 +252,13 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
           "Train/validation/test bo'lish, data leakage",
           'Overfitting, underfitting, bias-variance trade-off',
           'Feature engineering: one-hot, label encoding, scaling, yangi feature',
-          'Pipeline va ColumnTransformer',
+          "Pipeline va ColumnTransformer (Hands-On ML va scikit-learn User Guide; ZTM'da chuqur bo'lmasligi mumkin)",
         ],
       },
       {
         title: 'Supervised learning',
+        source:
+          "ZTM ML bo'limi + StatQuest (Confusion Matrix, ROC va AUC, Cross Validation, Bias and Variance)",
         tasks: [
           'Linear va Logistic Regression, L1/L2 regularization',
           'K-Nearest Neighbors',
@@ -260,6 +268,8 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
       },
       {
         title: 'Ensemble',
+        source:
+          'ZTM + Hands-On ML ensemble boblari + StatQuest (Random Forests, Gradient Boost, XGBoost)',
         tasks: [
           'Bagging va Random Forest',
           'Gradient Boosting, XGBoost yoki LightGBM',
@@ -267,6 +277,8 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
       },
       {
         title: 'Unsupervised',
+        source:
+          "Hands-On ML klasterlash va o'lchamni kamaytirish boblari + StatQuest (K-means, PCA); ZTM yuzaki o'tishi mumkin",
         tasks: [
           'K-Means va ierarxik klasterlash',
           "PCA (o'lchamni kamaytirish)",
@@ -274,10 +286,12 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
       },
       {
         title: 'Model baholash',
+        source:
+          "ZTM ML bo'limi + StatQuest (Confusion Matrix, ROC va AUC, Cross Validation, Bias and Variance)",
         tasks: [
           'Regression: MAE, RMSE, R²',
           'Classification: accuracy, precision, recall, F1, confusion matrix, ROC-AUC',
-          'Cross-validation, GridSearchCV, RandomizedSearchCV',
+          "Cross-validation, GridSearchCV, RandomizedSearchCV (ZTM'da bo'lsa shundan, yo'q bo'lsa Hands-On ML)",
         ],
       },
       {
@@ -296,10 +310,11 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
       },
     ],
     resources: [
-      'Andrew Ng, Machine Learning Specialization (Coursera)',
-      'Aurélien Géron, Hands-On Machine Learning (scikit-learn qismi)',
-      'StatQuest: har algoritm uchun qisqa video',
-      'scikit-learn User Guide',
+      "ZTM bootcamp: scikit-learn / ML bo'limi (asosiy kurs)",
+      "Hands-On ML (Géron), I qism (yagona qo'shimcha resurs)",
+    ],
+    tips: [
+      "Tugatish mezonidagi har bandni ZTM'ning tegishli bo'limi bilan solishtiring. Topilmasa, qo'shimcha manbadan o'qing.",
     ],
   }),
   stage({
@@ -334,7 +349,7 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
     number: 6,
     title: 'PyTorch bilan deep learning',
     duration: '8–10 hafta',
-    goal: "Faqat PyTorch. TensorFlow'ni kerak bo'lganda keyin 1–2 haftada o'zlashtirasiz.",
+    goal: "Faqat PyTorch. ZTM'da TensorFlow/Keras o'tiladi, lekin asosiy resurs learnpytorch.io. TensorFlow'ni kerak bo'lganda keyin 1–2 haftada o'zlashtirasiz.",
     groups: [
       {
         title: 'Asoslar',
@@ -344,6 +359,7 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
           'PyTorch: tensor, autograd, nn.Module, Dataset, DataLoader, training loop',
           'GPU: Google Colab yoki Kaggle Notebooks',
           'Dropout, batch normalization, early stopping',
+          "Ixtiyoriy: ZTM'ning TensorFlow/Keras bo'limini neyron tarmoq g'oyasi uchun tez ko'rib chiqish",
         ],
       },
       {
@@ -370,7 +386,7 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
       },
     ],
     resources: [
-      'Daniel Bourke, Learn PyTorch for Deep Learning (learnpytorch.io)',
+      'Daniel Bourke, Learn PyTorch for Deep Learning (learnpytorch.io), asosiy resurs',
       'fast.ai, Practical Deep Learning for Coders',
       'Andrej Karpathy, Neural Networks: Zero to Hero (chuqurroq)',
     ],
@@ -408,6 +424,10 @@ export const ROADMAP_STAGES: RoadmapStage[] = [
       },
     ],
     resources: ['FastAPI hujjatlari (Tutorial)', 'Docker Get Started'],
+    tips: [
+      "ZTM'da deploy yo'q: FastAPI Tutorial va Docker Get Started'dan o'rganing.",
+      "ZTM'ning data engineering bo'limini o'tkazib yuboring.",
+    ],
   }),
 ];
 

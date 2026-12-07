@@ -186,6 +186,13 @@
                   >
                     {{ group.title }}
                   </h3>
+                  @if (group.source) {
+                    <p
+                      class="mb-1 px-2 text-xs text-gray-500 dark:text-slate-400"
+                    >
+                      📚 {{ group.source }}
+                    </p>
+                  }
                   <ul class="space-y-0.5">
                     @for (task of group.tasks; track task.id) {
                       @if (!hideDone() || !isDone(task.id)) {
