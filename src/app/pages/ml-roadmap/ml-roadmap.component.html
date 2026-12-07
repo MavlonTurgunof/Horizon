@@ -1,0 +1,257 @@
+@switch (access()) {
+  @case ('locked') {
+    <div class="mx-auto max-w-3xl p-4 text-center text-gray-900 dark:text-slate-100">
+      <h1 class="mb-2 mt-16 text-2xl font-bold">Sahifa topilmadi</h1>
+      <a routerLink="/rejalar" class="text-blue-600 hover:underline dark:text-blue-400"
+        >Rejalarga qaytish</a
+      >
+    </div>
+  }
+  @case ('open') {
+    <div class="mx-auto max-w-3xl p-4 text-gray-900 dark:text-slate-100">
+      <!-- Sarlavha va umumiy progress -->
+      <div class="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-bold">ML yo'l xaritasi</h1>
+          <p class="text-sm text-gray-500 dark:text-slate-400">
+            7 bosqich · haftasiga 8–10 soat · taxminan 9–12 oy
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="lockDevice()"
+          title="Bu qurilmada sahifani yashirish"
+          class="rounded-md px-3 py-2 text-sm text-gray-500 hover:bg-gray-100 dark:text-slate-400 dark:hover:bg-slate-700"
+        >
+          🔒 Qulflash
+        </button>
+      </div>
+
+      <div
+        class="mb-4 rounded-xl border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800"
+      >
+        <div class="mb-2 flex items-baseline justify-between">
+          <span class="font-semibold">Umumiy progress</span>
+          <span class="text-sm text-gray-500 dark:text-slate-400"
+            >{{ total().done }} / {{ total().all }} · {{ total().percent }}%</span
+          >
+        </div>
+        <div class="h-2.5 overflow-hidden rounded-full bg-gray-100 dark:bg-slate-700">
+          <div
+            class="h-full rounded-full bg-blue-600 transition-all"
+            [style.width.%]="total().percent"
+          ></div>
+        </div>
+        <div class="mt-3 grid grid-cols-7 gap-1">
+          @for (view of stageViews(); track view.stage.id) {
+            <button
+              type="button"
+              (click)="toggleStage(view.stage.id)"
+              [title]="view.stage.number + '. ' + view.stage.title"
+              class="rounded-md py-1 text-center text-xs font-medium"
+              [class]="
+                view.percent === 100
+                  ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400'
+                  : view.stage.id === currentStageId()
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-300'
+              "
+            >
+              {{ view.stage.number }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
+        <label class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1">
+          <input
+            type="checkbox"
+            [checked]="hideDone()"
+            (change)="hideDone.set(!hideDone())"
+            class="h-4 w-4 accent-blue-600"
+          />
+          Bajarilganlarni yashirish
+        </label>
+        <span class="flex-1"></span>
+        <button
+          type="button"
+          (click)="setAllOpen(true)"
+          class="rounded-md px-3 py-1.5 text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-700"
+        >
+          Hammasini ochish
+        </button>
+        <button
+          type="button"
+          (click)="setAllOpen(false)"
+          class="rounded-md px-3 py-1.5 text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-slate-700"
+        >
+          Yopish
+        </button>
+      </div>
+
+      <!-- Bosqichlar -->
+      <div class="space-y-3">
+        @for (view of stageViews(); track view.stage.id) {
+          @let stage = view.stage;
+          <section
+            class="rounded-xl border bg-white dark:bg-slate-800"
+            [class]="
+              stage.id === currentStageId()
+                ? 'border-blue-400 dark:border-blue-500'
+                : 'border-gray-200 dark:border-slate-700'
+            "
+          >
+            <button
+              type="button"
+              (click)="toggleStage(stage.id)"
+              [attr.aria-expanded]="isOpen(stage.id)"
+              class="flex w-full items-center gap-3 p-4 text-left"
+            >
+              <span
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold"
+                [class]="
+                  view.percent === 100
+                    ? 'bg-green-600 text-white'
+                    : 'bg-blue-50 text-blue-600 dark:bg-slate-700 dark:text-blue-400'
+                "
+              >
+                {{ view.percent === 100 ? '✓' : stage.number }}
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="flex flex-wrap items-center gap-2">
+                  <span class="font-semibold">{{ stage.title }}</span>
+                  @if (stage.id === currentStageId()) {
+                    <span
+                      class="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-medium text-white"
+                      >Hozir</span
+                    >
+                  }
+                  @if (stage.parallel) {
+                    <span
+                      class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-400"
+                      >Parallel</span
+                    >
+                  }
+                </span>
+                <span class="mt-1 flex items-center gap-2">
+                  <span
+                    class="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-slate-700"
+                  >
+                    <span
+                      class="block h-full rounded-full"
+                      [class]="view.percent === 100 ? 'bg-green-600' : 'bg-blue-600'"
+                      [style.width.%]="view.percent"
+                    ></span>
+                  </span>
+                  <span class="shrink-0 text-xs text-gray-500 dark:text-slate-400"
+                    >{{ view.done }}/{{ view.total }} · {{ stage.duration }}</span
+                  >
+                </span>
+              </span>
+              <span class="text-gray-400">{{ isOpen(stage.id) ? '▾' : '▸' }}</span>
+            </button>
+
+            @if (isOpen(stage.id)) {
+              <div class="border-t border-gray-100 px-4 pb-4 pt-3 dark:border-slate-700">
+                <p class="mb-3 text-sm text-gray-600 dark:text-slate-300">
+                  <span class="font-medium">Maqsad:</span> {{ stage.goal }}
+                  @if (stage.parallel) {
+                    <br /><span class="text-amber-700 dark:text-amber-400">{{
+                      stage.parallel
+                    }}</span>
+                  }
+                </p>
+
+                @for (group of stage.groups; track group.title) {
+                  <h3
+                    class="mb-1 mt-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400"
+                  >
+                    {{ group.title }}
+                  </h3>
+                  <ul class="space-y-0.5">
+                    @for (task of group.tasks; track task.id) {
+                      @if (!hideDone() || !isDone(task.id)) {
+                        <li>
+                          <label
+                            class="flex cursor-pointer items-start gap-3 rounded-md px-2 py-1.5 hover:bg-gray-50 dark:hover:bg-slate-700/50"
+                          >
+                            <input
+                              type="checkbox"
+                              [checked]="isDone(task.id)"
+                              (change)="toggleTask(task.id)"
+                              class="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
+                            />
+                            <span
+                              class="text-sm"
+                              [class]="
+                                isDone(task.id)
+                                  ? 'text-gray-400 line-through dark:text-slate-500'
+                                  : ''
+                              "
+                              >{{ task.text }}</span
+                            >
+                          </label>
+                        </li>
+                      }
+                    }
+                  </ul>
+                }
+
+                @if (stage.resources.length) {
+                  <h3
+                    class="mb-1 mt-4 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400"
+                  >
+                    Resurslar
+                  </h3>
+                  <ul class="flex flex-wrap gap-1.5">
+                    @for (resource of stage.resources; track resource) {
+                      <li
+                        class="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700 dark:bg-slate-700 dark:text-slate-300"
+                      >
+                        {{ resource }}
+                      </li>
+                    }
+                  </ul>
+                }
+
+                @if (stage.tips?.length) {
+                  <ul class="mt-3 space-y-1 text-sm text-gray-600 dark:text-slate-300">
+                    @for (tip of stage.tips; track tip) {
+                      <li>💡 {{ tip }}</li>
+                    }
+                  </ul>
+                }
+              </div>
+            }
+          </section>
+        }
+      </div>
+
+      <!-- Rejim va qoidalar -->
+      <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <section
+          class="rounded-xl border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800"
+        >
+          <h2 class="mb-2 font-semibold">Haftalik rejim</h2>
+          <ul class="list-disc space-y-1 pl-5 text-sm text-gray-600 dark:text-slate-300">
+            @for (item of routine; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </section>
+        <section
+          class="rounded-xl border border-gray-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800"
+        >
+          <h2 class="mb-2 font-semibold">Overthinking'ga qarshi</h2>
+          <ol class="list-decimal space-y-1 pl-5 text-sm text-gray-600 dark:text-slate-300">
+            @for (rule of rules; track rule) {
+              <li>{{ rule }}</li>
+            }
+          </ol>
+        </section>
+      </div>
+      <p class="mt-3 text-xs text-gray-500 dark:text-slate-400">{{ laterNote }}</p>
+    </div>
+  }
+}

@@ -14,5 +14,14 @@ export const routes: Routes = [
   },
   { path: 'notes', component: NotesComponent, title: 'Notes | Horizon' },
   { path: 'about', component: AboutComponent, title: 'About | Horizon' },
+  // Shaxsiy sahifa: menyuda yo'q, alohida chunk bo'lib yuklanadi
+  {
+    path: 'ml-yol',
+    loadComponent: () =>
+      import('./pages/ml-roadmap/ml-roadmap.component').then(
+        (m) => m.MlRoadmapComponent,
+      ),
+    title: 'Horizon',
+  },
   { path: '**', redirectTo: 'rejalar' },
 ];
