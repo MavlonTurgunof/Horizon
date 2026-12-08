@@ -13,8 +13,13 @@ export const routes: Routes = [
     title: 'Kalendar | Horizon',
   },
   { path: 'notes', component: NotesComponent, title: 'Notes | Horizon' },
+  {
+    path: 'gym',
+    loadComponent: () =>
+      import('./pages/gym/gym.component').then((m) => m.GymComponent),
+    title: 'Gym | Horizon',
+  },
   { path: 'about', component: AboutComponent, title: 'About | Horizon' },
-  // Shaxsiy sahifa: menyuda yo'q, alohida chunk bo'lib yuklanadi
   {
     path: 'ml-yol',
     loadComponent: () =>

@@ -16,6 +16,7 @@ export class HeaderComponent {
   readonly links = [
     { path: '/rejalar', label: 'Rejalar' },
     { path: '/notes', label: 'Notes' },
+    { path: '/gym', label: 'Gym' },
     { path: '/about', label: 'About' },
   ];
 }
