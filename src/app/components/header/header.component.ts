@@ -17,6 +17,7 @@ export class HeaderComponent {
     { path: '/rejalar', label: 'Rejalar' },
     { path: '/notes', label: 'Notes' },
     { path: '/gym', label: 'Gym' },
+    { path: '/harajatlar', label: 'Harajatlar' },
     { path: '/about', label: 'About' },
   ];
 }

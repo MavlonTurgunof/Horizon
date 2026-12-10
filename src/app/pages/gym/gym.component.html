@@ -8,8 +8,6 @@
       Boshlanish: 9-dekabr · haftasiga 3 kun
     </p>
   </div>
-
-  <!-- Bosqich tanlash -->
   <div
     class="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1 dark:bg-slate-800"
   >
@@ -40,8 +38,6 @@
       {{ phase().note }}
     </p>
   }
-
-  <!-- Kunlar -->
   <div class="space-y-3">
     @for (day of phase().days; track day.id) {
       @let doneN = doneCount(day);

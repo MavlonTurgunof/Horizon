@@ -19,6 +19,14 @@ export const routes: Routes = [
       import('./pages/gym/gym.component').then((m) => m.GymComponent),
     title: 'Gym | Horizon',
   },
+  {
+    path: 'harajatlar',
+    loadComponent: () =>
+      import('./pages/expenses/expenses.component').then(
+        (m) => m.ExpensesComponent,
+      ),
+    title: 'Harajatlar | Horizon',
+  },
   { path: 'about', component: AboutComponent, title: 'About | Horizon' },
   {
     path: 'ml-yol',
